@@ -30,18 +30,22 @@ app.prepare().then(() => {
     // 3. Tích hợp Socket.IO
     const io = new Server(httpServer);
 
-    io.on("connection", (socket) => {
-        console.log("Client kết nối: " + socket.id);
+   io.on("connection", (socket) => {
+  console.log("Client connected:", socket.id);
 
-        socket.on("send-message", (msg) => {
-            io.emit("receive-message", msg);
-        });
+  socket.on("join_room", (roomId) => {
+    socket.join(roomId);
+    console.log(socket.id, "joined", roomId);
+  });
 
-        socket.on("disconnect", () => {
-            console.log("Client ngắt kết nối");
-        });
-    });
+  socket.on("send_message", (msg) => {
+    io.to(msg.roomId).emit("receive_message", msg);
+  });
 
+  socket.on("disconnect", () => {
+    console.log("Client disconnected");
+  });
+}); 
     // 4. Lắng nghe port
     httpServer.listen(port, (err) => {
         if (err) throw err;
