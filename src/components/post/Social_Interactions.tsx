@@ -14,7 +14,7 @@ export interface CommentData {
     replies?: CommentData[];
     replyTo?: string;
     parentId?: string | number;
-    isHidden?: boolean; 
+    isHidden?: boolean;
 }
 
 // --- Helpers ---
@@ -73,15 +73,15 @@ export function usePostInteractions(initialPost: InitialPostData) {
     // ==================================================================
     // 1. SOCKET HANDLERS (Xử lý dữ liệu nhận từ Server)
     // ==================================================================
-    
+
     // Nhận Comment mới từ người khác
     const handleSocketAddComment = (newComment: CommentData) => {
         setLocalPost(prev => {
             // Tránh trùng lặp
             if (hasCommentId(prev.comments, newComment.id)) return prev;
-            
+
             const currentComments = [...prev.comments];
-            
+
             // Nếu là comment gốc
             if (!newComment.parentId) {
                 return { ...prev, comments: [...currentComments, newComment] };
@@ -150,10 +150,10 @@ export function usePostInteractions(initialPost: InitialPostData) {
     const handleLike = () => {
         const newStatus = !isLiked;
         const newCount = newStatus ? localPost.likes + 1 : Math.max(0, localPost.likes - 1);
-        
+
         setIsLiked(newStatus);
         setLocalPost(prev => ({ ...prev, likes: newCount, isLiked: newStatus }));
-        
+
         return newCount; // Trả về để gửi socket
     };
 
@@ -180,14 +180,14 @@ export function usePostInteractions(initialPost: InitialPostData) {
 
     // Thêm Comment
     const handleAddComment = (text: string, tempId: string, currentUserInfo: any) => {
-        const newC: CommentData = { 
-            id: tempId, 
+        const newC: CommentData = {
+            id: tempId,
             userId: currentUserInfo.id,
-            author: currentUserInfo.name || "Bạn", 
-            avatar: currentUserInfo.avatar || "", 
-            content: text, 
-            timestamp: "Đang gửi...", 
-            likes: 0, 
+            author: currentUserInfo.name || "Bạn",
+            avatar: currentUserInfo.avatar || "",
+            content: text,
+            timestamp: "Đang gửi...",
+            likes: 0,
             replies: [],
             isHidden: false
         };
@@ -204,15 +204,15 @@ export function usePostInteractions(initialPost: InitialPostData) {
         const newR: CommentData = {
             id: tempId,
             userId: currentUserInfo.id,
-            author: currentUserInfo.name || "Bạn", 
-            avatar: currentUserInfo.avatar || "", 
-            content: text, 
-            timestamp: "Đang gửi...", 
-            likes: 0, 
+            author: currentUserInfo.name || "Bạn",
+            avatar: currentUserInfo.avatar || "",
+            content: text,
+            timestamp: "Đang gửi...",
+            likes: 0,
             replies: [],
             replyTo: isReplyingToChild ? (replyToAuthor || undefined) : undefined,
             isHidden: false,
-            parentId: targetId 
+            parentId: targetId
         };
 
         const insertReplyRecursive = (list: CommentData[]): CommentData[] => {
@@ -221,7 +221,7 @@ export function usePostInteractions(initialPost: InitialPostData) {
                     return { ...c, replies: [...(c.replies || []), newR] };
                 }
                 if (c.replies && c.replies.length > 0) {
-                     return { ...c, replies: insertReplyRecursive(c.replies) };
+                    return { ...c, replies: insertReplyRecursive(c.replies) };
                 }
                 return c;
             });
@@ -233,7 +233,7 @@ export function usePostInteractions(initialPost: InitialPostData) {
     const handleCommentSuccess = (tempId: string, realData: CommentData) => {
         const replaceRecursive = (list: CommentData[]): CommentData[] => {
             return list.map(c => {
-                if (c.id === tempId) return { ...realData, replies: c.replies || [] }; 
+                if (c.id === tempId) return { ...realData, replies: c.replies || [] };
                 if (c.replies && c.replies.length > 0) return { ...c, replies: replaceRecursive(c.replies) };
                 return c;
             });
@@ -275,10 +275,10 @@ export function usePostInteractions(initialPost: InitialPostData) {
         currentLikes: localPost.likes,
         totalComments: countAllComments(localPost.comments),
         localPostComments: localPost.comments,
-        handleLike, setShowComments, setShowShareDialog, 
+        handleLike, setShowComments, setShowShareDialog,
         handleAddComment, handleAddReply, handleCommentSuccess,
         handleLikeComment, handleEditComment, handleToggleHideComment, handleShare,
-        
+
         // Export Socket Handlers
         handleSocketAddComment,
         handleSocketUpdatePostLikes,
